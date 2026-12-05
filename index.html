@@ -245,6 +245,11 @@
   .reel.prompt .reel-item { gap: 6px; }
   .reel.prompt .reel-item .wedge-tag { margin: 0; }
   .reel.prompt .reel-item p { margin: 0; font-weight: 600; font-size: 1rem; line-height: 1.3; }
+  .reel-headline {
+    font-family: var(--display); font-size: clamp(1.5rem, 4.5vw, 2.2rem); color: #fff;
+    padding: 6px 22px; border-radius: 999px; border: 3px solid var(--ink);
+    text-shadow: 2px 2px 0 var(--ink); letter-spacing: .03em;
+  }
   .reel .placeholder { font-family: var(--display); font-size: clamp(1.4rem, 4.5vw, 2.1rem); color: #8a84c4; }
 
   /* Pull lever on the right of the cabinet */
@@ -730,6 +735,8 @@ Radia,Perlman,,,Google,Founder & Engineer,23 May 2024`;
   // ---------- Slot reels ----------
   const nameItem = (p) => `<b>${escapeHtml(p.name)}</b><small>${escapeHtml(roleOf(p) || "Mystery professional")}</small>`;
   const promptItem = (p, w) => `${wedgeTag(w)}<p>${fillChallenge(p, w).html}</p>`;
+  // While spinning, the prompt reel only flashes the big headline
+  const headlineItem = (w) => `<span class="reel-headline" style="background:${w.color}">${escapeHtml(w.label)}</span>`;
 
   // Show one static item in a reel (placeholder text or a landed result)
   function setReel(id, html) {
@@ -781,7 +788,7 @@ Radia,Perlman,,,Google,Founder & Engineer,23 May 2024`;
     const wedge = rand(wedgesFor(winner));
     const n = reducedMotion ? 1 : 24;
     const nameFill = Array.from({ length: n }, () => nameItem(rand(pool)));
-    const promptFill = Array.from({ length: n }, () => { const p = rand(pool); return promptItem(p, rand(wedgesFor(p))); });
+    const promptFill = Array.from({ length: n }, () => headlineItem(rand(WEDGES)));
     await Promise.all([
       rollReel("reelName", nameFill, nameItem(winner), reducedMotion ? 400 : 2200),
       rollReel("reelPrompt", promptFill, promptItem(winner, wedge), reducedMotion ? 500 : 3100),
@@ -805,7 +812,7 @@ Radia,Perlman,,,Google,Founder & Engineer,23 May 2024`;
     document.querySelectorAll(".card button").forEach(b => b.disabled = true);
     $("slot").classList.add("spinning");
     const wedge = rand(wedgesFor(p, currentWedge));
-    const fill = Array.from({ length: reducedMotion ? 1 : 14 }, () => promptItem(p, rand(wedgesFor(p))));
+    const fill = Array.from({ length: reducedMotion ? 1 : 14 }, () => headlineItem(rand(wedgesFor(p))));
     await rollReel("reelPrompt", fill, promptItem(p, wedge), reducedMotion ? 400 : 1800);
     $("slot").classList.remove("spinning");
     $("lever").disabled = false;
