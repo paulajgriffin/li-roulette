@@ -170,14 +170,14 @@
   .toggle input { width: 18px; height: 18px; accent-color: var(--pink); }
   .linkish { background: none; border: none; padding: 0; font: 700 .95rem var(--body); color: var(--purple); text-decoration: underline; cursor: pointer; }
 
-  /* ---------- Stage: marquee + wheel ---------- */
+  /* ---------- Stage: slot machine ---------- */
   .stage { text-align: center; margin-bottom: 28px; }
 
-  .marquee {
+  .slot {
     position: relative;
-    max-width: 680px; margin: 0 auto 30px;
+    max-width: 640px; margin: 0 auto;
     padding: 14px;
-    border-radius: 20px;
+    border-radius: 24px;
     background-color: var(--red);
     background-image:
       radial-gradient(circle, #fffbd1 0 3.5px, #ffd400 4.5px, transparent 5.5px),
@@ -186,62 +186,95 @@
     background-position: 0 0, 11px 11px;
     border: 4px solid var(--ink);
     box-shadow: 0 8px 0 var(--ink), 0 0 40px rgba(255,212,0,.35);
-    animation: chase .5s steps(1) infinite;
   }
+  .slot.spinning { animation: chase .25s steps(1) infinite; }
+  .slot:not(.spinning) { animation: chase .6s steps(1) infinite; }
   @keyframes chase {
     0%   { background-position: 0 0, 11px 11px; }
     50%  { background-position: 11px 11px, 0 0; }
   }
-  .marquee-inner {
+  .slot-inner {
     background: var(--ink);
     border: 3px solid var(--yellow);
-    border-radius: 10px;
-    padding: 16px 16px 20px;
+    border-radius: 14px;
+    padding: 14px 26px 20px;
   }
-  .marquee-label { font-family: var(--display); font-size: .78rem; color: var(--cyan); letter-spacing: .08em; }
-  .marquee-name {
-    font-family: var(--display);
-    font-size: clamp(1.6rem, 7vw, 3rem);
-    line-height: 1.15;
-    color: var(--yellow);
-    text-shadow: 0 0 12px rgba(255,212,0,.6), 3px 3px 0 var(--pink);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    min-height: 1.2em;
+  .reel-label {
+    font-family: var(--display); font-size: .78rem; color: var(--cyan); letter-spacing: .08em;
+    margin: 4px 0 6px;
   }
-  .marquee.spinning .marquee-name { color: var(--white); text-shadow: 0 0 10px rgba(255,255,255,.6); }
+  .reel-label + .reel-row { margin-bottom: 10px; }
 
-  .wheel-wrap {
+  /* Pink payline arrows either side of each reel */
+  .reel-row { position: relative; }
+  .reel-row::before, .reel-row::after {
+    content: ""; position: absolute; top: 50%; transform: translateY(-50%);
+    border: 11px solid transparent;
+  }
+  .reel-row::before { left: -24px; border-left-color: var(--pink); }
+  .reel-row::after  { right: -24px; border-right-color: var(--pink); }
+
+  .reel {
     position: relative;
-    width: min(290px, 72vw);
-    aspect-ratio: 1;
-    margin: 0 auto;
+    height: var(--h);
+    overflow: hidden;
+    border: 3px solid var(--yellow);
+    border-radius: 12px;
+    background: linear-gradient(180deg, #d9d2ff 0%, #fff 22%, #fff 78%, #d9d2ff 100%);
+    color: var(--ink);
   }
-  .wheel-spin {
-    position: absolute; inset: 0;
-    transition: transform var(--dur, 4.2s) cubic-bezier(.12, .9, .22, 1);
-    will-change: transform;
+  /* Curved-drum shading over the reel */
+  .reel::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+    box-shadow: inset 0 16px 14px -10px rgba(27,20,100,.55), inset 0 -16px 14px -10px rgba(27,20,100,.55);
   }
-  .wheel-spin svg { width: 100%; height: 100%; display: block; overflow: visible; }
-  .wheel-label {
-    font-family: var(--display);
-    font-size: 6.8px;
-    fill: var(--white);
-    stroke: var(--ink);
-    stroke-width: 1.4px;
-    paint-order: stroke fill;
-    letter-spacing: .2px;
+  .reel.name { --h: 92px; }
+  .reel.prompt { --h: 118px; }
+  .strip { will-change: transform; }
+  .reel-item {
+    height: var(--h);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    padding: 0 18px;
   }
-  .bulb { fill: #fff6b0; }
-  .bulb.alt { fill: #ff9fd0; }
-  .wheel-wrap.lit .bulb { animation: blink .35s steps(1) infinite; }
-  .wheel-wrap.lit .bulb.alt { animation-delay: .175s; }
-  @keyframes blink { 50% { fill: #5a3a00; } }
-  .pointer {
-    position: absolute; left: 50%; top: -13px; width: 38px; height: 45px; transform: translateX(-50%);
-    z-index: 2; filter: drop-shadow(0 4px 0 var(--ink));
+  .reel.name .reel-item b {
+    font-family: var(--display); font-weight: 400;
+    font-size: clamp(1.5rem, 5vw, 2.4rem); line-height: 1.05;
+    max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .pointer.tick { animation: tick .12s ease-out; }
-  @keyframes tick { 50% { transform: translateX(-50%) rotate(-14deg); } }
+  .reel.name .reel-item small { font-weight: 700; font-size: .85rem; color: #4b4680; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .reel.prompt .reel-item { gap: 6px; }
+  .reel.prompt .reel-item .wedge-tag { margin: 0; }
+  .reel.prompt .reel-item p { margin: 0; font-weight: 600; font-size: 1rem; line-height: 1.3; }
+  .reel .placeholder { font-family: var(--display); font-size: clamp(1.4rem, 4.5vw, 2.1rem); color: #8a84c4; }
+
+  /* Pull lever on the right of the cabinet */
+  .lever {
+    position: absolute; right: -50px; top: 26%;
+    width: 40px; height: 150px;
+    background: none; border: none; padding: 0; cursor: pointer;
+  }
+  .lever::before { /* mount */
+    content: ""; position: absolute; left: 0; bottom: 0; width: 26px; height: 46px;
+    background: linear-gradient(90deg, #c9c3ef, #fff 45%, #b7afe6);
+    border: 3px solid var(--ink); border-radius: 0 12px 12px 0;
+  }
+  .lever-arm {
+    position: absolute; left: 9px; bottom: 22px; width: 10px; height: 110px;
+    background: linear-gradient(90deg, #9a93c9, #fff 50%, #9a93c9);
+    border: 3px solid var(--ink); border-radius: 6px;
+    transform-origin: 50% 100%;
+    transition: transform .18s ease-in;
+  }
+  .lever-knob {
+    position: absolute; left: -2px; top: -20px; width: 30px; height: 30px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ff9fd0, var(--red) 60%);
+    border: 3px solid var(--ink);
+  }
+  .lever:hover .lever-arm { transform: rotate(8deg); }
+  .lever.pulled .lever-arm { transform: scaleY(-.55); transition-duration: .15s; }
+  .lever:disabled { cursor: not-allowed; }
+  .lever:focus-visible { outline: 4px solid var(--cyan); outline-offset: 3px; border-radius: 8px; }
+  @media (max-width: 760px) { .lever { display: none; } }
 
   .spin-btn {
     margin-top: 22px;
@@ -408,7 +441,7 @@
     .starburst { width: 78px; height: 78px; font-size: .64rem; top: -22px; right: -8px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .marquee, .starburst, .wheel-wrap.lit .bulb { animation: none !important; }
+    .slot, .starburst { animation: none !important; }
     .card, .toast { animation: none; transition: none; }
   }
 </style>
@@ -417,13 +450,13 @@
 <main>
   <header>
     <h1 class="title"><small>It's time to play</small>LinkedIn Roulette!</h1>
-    <div><p class="tagline">Spin the wheel ✦ win a reason to say hi</p></div>
+    <div><p class="tagline">Pull the lever ✦ win a reason to say hi</p></div>
   </header>
 
   <!-- Upload -->
   <section id="upload" class="panel upload">
     <h2 class="panel-title">Step right up!</h2>
-    <p style="margin:0">Load your <b>Connections.csv</b> to fill the wheel with real people.</p>
+    <p style="margin:0">Load your <b>Connections.csv</b> to fill the reels with real people.</p>
     <label class="drop" id="drop">
       <input type="file" id="file" accept=".csv,text/csv">
       <span class="big">📂 Drop Connections.csv here</span>
@@ -479,21 +512,16 @@
     </div>
 
     <div class="stage">
-      <div class="marquee" id="marquee">
-        <div class="marquee-inner">
-          <div class="marquee-label">TODAY'S MYSTERY GUEST</div>
-          <div class="marquee-name" id="marqueeName" aria-live="polite">Who will it be?</div>
+      <div class="slot" id="slot">
+        <div class="slot-inner">
+          <div class="reel-label">TODAY'S MYSTERY GUEST</div>
+          <div class="reel-row"><div class="reel name" id="reelName" aria-live="polite"><div class="strip"></div></div></div>
+          <div class="reel-label">YOUR CHALLENGE</div>
+          <div class="reel-row"><div class="reel prompt" id="reelPrompt" aria-live="polite"><div class="strip"></div></div></div>
         </div>
-      </div>
-
-      <div class="wheel-wrap" id="wheelWrap">
-        <svg class="pointer" id="pointer" viewBox="0 0 54 64" aria-hidden="true">
-          <path d="M4 6 Q27 -4 50 6 L30 58 Q27 64 24 58 Z" fill="#ff2e93" stroke="#1b1464" stroke-width="4" stroke-linejoin="round"/>
-          <circle cx="27" cy="16" r="6" fill="#fff" stroke="#1b1464" stroke-width="3"/>
-        </svg>
-        <div class="wheel-spin" id="wheelSpin">
-          <svg id="wheel" viewBox="-104 -104 208 208" role="img" aria-label="Prize wheel of challenges"></svg>
-        </div>
+        <button class="lever" id="lever" aria-label="Pull the lever to spin" title="Pull to spin!">
+          <span class="lever-arm"><span class="lever-knob"></span></span>
+        </button>
       </div>
 
       <button class="spin-btn" id="spin">SPIN!</button>
@@ -550,7 +578,6 @@
   let people = [];
   let lastPick = null;
   let spinning = false;
-  let wheelRotation = 0;
   let currentWedge = null;
   let reached = []; // { person, wedge, challenge (plain text), at: Date }, newest first
   let chickened = []; // same shape: people you chickened out on, newest first
@@ -574,7 +601,7 @@ Radia,Perlman,,,Google,Founder & Engineer,23 May 2024`;
   const $ = (id) => document.getElementById(id);
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // ---------- Wheel wedges = challenges ----------
+  // ---------- Challenges (prompt reel) ----------
   // {first} first name · {company} · {aPosition} "an Engineer" · {yearsPhrase} "3 years"
   const COLORS = ["#ff3b30", "#ffd400", "#00a8e8", "#ff2e93", "#7ee81b", "#8a3ffc", "#ff7a00"];
   const WEDGES = [
@@ -590,34 +617,6 @@ Radia,Perlman,,,Google,Founder & Engineer,23 May 2024`;
     { label: "ORIGIN STORY", tpl: "Write {first} three sentences about how you remember meeting them. Guessing is allowed." },
     { label: "THANK YOU",    tpl: "Thank {first} for something they did for you (advice, a referral, a good meeting) that you never properly thanked them for." },
   ].map((w, i) => ({ ...w, color: COLORS[i % COLORS.length], index: i }));
-  const SEG = 360 / WEDGES.length;
-
-  function buildWheel() {
-    const svg = $("wheel");
-    const R = 96;
-    const pt = (deg, r) => {
-      const a = (deg * Math.PI) / 180;
-      return [+(r * Math.sin(a)).toFixed(3), +(-r * Math.cos(a)).toFixed(3)];
-    };
-    let html = `<circle r="103" fill="#1b1464"/><circle r="99" fill="#ffd400"/>`;
-    WEDGES.forEach((w, i) => {
-      const a0 = i * SEG, a1 = (i + 1) * SEG, mid = a0 + SEG / 2;
-      const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R);
-      html += `<path d="M0 0 L${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1} Z" fill="${w.color}" stroke="#1b1464" stroke-width="1.6"/>`;
-      html += `<text class="wheel-label" transform="rotate(${mid - 90})" x="90" y="2.4" text-anchor="end">${w.label}</text>`;
-    });
-    // bulbs on the rim
-    const bulbs = 28;
-    for (let i = 0; i < bulbs; i++) {
-      const [x, y] = pt((360 / bulbs) * i + 360 / bulbs / 2, 100.5);
-      html += `<circle class="bulb${i % 2 ? " alt" : ""}" cx="${x}" cy="${y}" r="2.1" stroke="#1b1464" stroke-width=".8"/>`;
-    }
-    html += `<circle r="20" fill="#1b1464"/><circle r="16" fill="#ffd400" stroke="#ff2e93" stroke-width="3"/>`;
-    const star = Array.from({ length: 10 }, (_, k) => pt(k * 36, k % 2 ? 4.5 : 10.5).join(",")).join(" ");
-    html += `<polygon points="${star}" fill="#ff2e93" stroke="#1b1464" stroke-width="1.5" stroke-linejoin="round"/>`;
-    svg.innerHTML = html;
-  }
-
   // ---------- CSV parsing ----------
   function parseCSV(text) {
     const rows = [];
@@ -694,8 +693,8 @@ Radia,Perlman,,,Google,Founder & Engineer,23 May 2024`;
     const n = filtered().length;
     const total = people.length.toLocaleString();
     $("count").innerHTML = n === people.length
-      ? `<span class="num">${total}</span> on the wheel`
-      : `<span class="num">${n.toLocaleString()}</span> of ${total} on the wheel`;
+      ? `<span class="num">${total}</span> in the machine`
+      : `<span class="num">${n.toLocaleString()}</span> of ${total} in the machine`;
     if (n === 0) $("count").innerHTML += " · loosen those filters!";
     if (usingSample) $("count").innerHTML += `<span class="sample-tag">SAMPLE DATA</span>`;
     $("spin").disabled = n === 0 || spinning;
@@ -728,77 +727,67 @@ Radia,Perlman,,,Google,Founder & Engineer,23 May 2024`;
     return fresh.length ? fresh : ok;
   }
 
-  // Rotate the wheel so `wedge` ends up under the pointer. Resolves when it stops.
-  function spinWheelTo(wedge, fullTurns) {
-    const dur = reducedMotion ? 0.6 : 4.2;
-    const jitter = (Math.random() - 0.5) * SEG * 0.7;
-    const target = -(wedge.index * SEG + SEG / 2 + jitter); // wheel angle that puts wedge at the top
-    const current = ((wheelRotation % 360) + 360) % 360;
-    let delta = ((target - current) % 360 + 360) % 360;
-    wheelRotation += delta + 360 * fullTurns;
-    const el = $("wheelSpin");
-    el.style.setProperty("--dur", dur + "s");
-    el.style.transform = `rotate(${wheelRotation}deg)`;
-    startTicker();
-    return new Promise(res => setTimeout(() => { stopTicker(); res(); }, dur * 1000 + 60));
-  }
+  // ---------- Slot reels ----------
+  const nameItem = (p) => `<b>${escapeHtml(p.name)}</b><small>${escapeHtml(roleOf(p) || "Mystery professional")}</small>`;
+  const promptItem = (p, w) => `${wedgeTag(w)}<p>${fillChallenge(p, w).html}</p>`;
 
-  // Wiggle the pointer each time a wedge boundary passes it
-  let tickRaf = null, lastSeg = null;
-  function startTicker() {
-    $("wheelWrap").classList.add("lit");
-    const el = $("wheelSpin"), ptr = $("pointer");
-    const loop = () => {
-      const m = getComputedStyle(el).transform;
-      if (m && m !== "none") {
-        const [a, b] = m.slice(7, -1).split(",").map(Number);
-        const deg = (Math.atan2(b, a) * 180 / Math.PI + 360) % 360;
-        const seg = Math.floor(deg / SEG);
-        if (seg !== lastSeg) {
-          lastSeg = seg;
-          ptr.classList.remove("tick"); void ptr.offsetWidth; ptr.classList.add("tick");
-        }
-      }
-      tickRaf = requestAnimationFrame(loop);
-    };
-    tickRaf = requestAnimationFrame(loop);
+  // Show one static item in a reel (placeholder text or a landed result)
+  function setReel(id, html) {
+    const strip = $(id).querySelector(".strip");
+    strip.getAnimations().forEach(a => a.cancel());
+    strip.style.transform = "";
+    strip.innerHTML = `<div class="reel-item">${html}</div>`;
   }
-  function stopTicker() {
-    cancelAnimationFrame(tickRaf);
-    $("wheelWrap").classList.remove("lit");
-  }
+  const placeholder = (t) => `<span class="placeholder">${escapeHtml(t)}</span>`;
 
-  // Flicker random names on the marquee, slowing down, then land on the winner
-  function rollMarquee(pool, winner, ms) {
-    const nameEl = $("marqueeName"), box = $("marquee");
-    box.classList.add("spinning");
-    const start = performance.now();
-    return new Promise(res => {
-      const step = () => {
-        const t = (performance.now() - start) / ms;
-        if (t >= 1) {
-          nameEl.textContent = winner.name;
-          box.classList.remove("spinning");
-          return res();
-        }
-        nameEl.textContent = rand(pool).name;
-        setTimeout(step, 50 + Math.pow(t, 3) * 320);
-      };
-      step();
+  // Spin a reel through `fillers` and land on `winnerHtml`. Resolves when it stops.
+  function rollReel(id, fillers, winnerHtml, ms) {
+    const reel = $(id), strip = reel.querySelector(".strip");
+    const current = strip.lastElementChild ? strip.lastElementChild.innerHTML : "";
+    const items = [current, ...fillers, winnerHtml];
+    strip.getAnimations().forEach(a => a.cancel());
+    strip.innerHTML = items.map(h => `<div class="reel-item">${h}</div>`).join("");
+    const H = reel.clientHeight;
+    const end = -(items.length - 1) * H;
+    const anim = strip.animate(
+      [{ transform: "translateY(0)", filter: "blur(0)" },
+       { transform: `translateY(${end * 0.15}px)`, filter: "blur(1.5px)", offset: 0.12 },
+       { transform: `translateY(${end * 0.92}px)`, filter: "blur(1px)", offset: 0.75 },
+       { transform: `translateY(${end - 10}px)`, filter: "blur(0)", offset: 0.93 },
+       { transform: `translateY(${end}px)`, filter: "blur(0)" }],
+      { duration: ms, easing: "cubic-bezier(.25,.1,.25,1)", fill: "forwards" });
+    return anim.finished.then(() => {
+      // Collapse to just the winner so the next spin starts from it
+      setReel(id, winnerHtml);
     });
+  }
+
+  function pullLever() {
+    const lever = $("lever");
+    lever.classList.add("pulled");
+    setTimeout(() => lever.classList.remove("pulled"), 350);
   }
 
   async function spin() {
     const pool = filtered();
     if (!pool.length || spinning) return;
     spinning = true;
-    $("spin").disabled = true;
+    $("spin").disabled = $("lever").disabled = true;
     $("result").innerHTML = "";
+    pullLever();
+    $("slot").classList.add("spinning");
 
     const winner = pickPerson(pool);
     const wedge = rand(wedgesFor(winner));
-    const dur = reducedMotion ? 600 : 4200;
-    await Promise.all([spinWheelTo(wedge, 5), rollMarquee(pool, winner, dur - 300)]);
+    const n = reducedMotion ? 1 : 24;
+    const nameFill = Array.from({ length: n }, () => nameItem(rand(pool)));
+    const promptFill = Array.from({ length: n }, () => { const p = rand(pool); return promptItem(p, rand(wedgesFor(p))); });
+    await Promise.all([
+      rollReel("reelName", nameFill, nameItem(winner), reducedMotion ? 400 : 2200),
+      rollReel("reelPrompt", promptFill, promptItem(winner, wedge), reducedMotion ? 500 : 3100),
+    ]);
+    $("slot").classList.remove("spinning");
+    $("lever").disabled = false;
 
     spinning = false;
     lastPick = winner;
@@ -812,10 +801,14 @@ Radia,Perlman,,,Google,Founder & Engineer,23 May 2024`;
   async function respinChallenge(p) {
     if (spinning) return;
     spinning = true;
-    $("spin").disabled = true;
+    $("spin").disabled = $("lever").disabled = true;
     document.querySelectorAll(".card button").forEach(b => b.disabled = true);
+    $("slot").classList.add("spinning");
     const wedge = rand(wedgesFor(p, currentWedge));
-    await spinWheelTo(wedge, 2);
+    const fill = Array.from({ length: reducedMotion ? 1 : 14 }, () => promptItem(p, rand(wedgesFor(p))));
+    await rollReel("reelPrompt", fill, promptItem(p, wedge), reducedMotion ? 400 : 1800);
+    $("slot").classList.remove("spinning");
+    $("lever").disabled = false;
     spinning = false;
     currentWedge = wedge;
     renderCard(p, wedge, true);
@@ -877,7 +870,7 @@ Radia,Perlman,,,Google,Founder & Engineer,23 May 2024`;
       celebrate();
       toast(`🎉 Ding ding ding! ${p.first || "They"} just got a message! 🎉`);
       $("result").innerHTML = "";
-      $("marqueeName").textContent = "Who's next?";
+      resetReels("Who's next?");
     };
     $("chicken").onclick = () => {
       score.chicken++;
@@ -888,7 +881,7 @@ Radia,Perlman,,,Google,Founder & Engineer,23 May 2024`;
       chickenRun();
       toast("Bawk bawk! Spin again when you're ready.");
       $("result").innerHTML = "";
-      $("marqueeName").textContent = "Who's next?";
+      resetReels("Who's next?");
     };
     $("newChallenge").onclick = () => respinChallenge(p);
     if (!quiet) $("result").firstElementChild.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "nearest" });
@@ -943,7 +936,8 @@ Radia,Perlman,,,Google,Founder & Engineer,23 May 2024`;
       const c = chickened[+redeem.dataset.i];
       currentWedge = c.wedge;
       lastPick = c.person;
-      $("marqueeName").textContent = c.person.name;
+      setReel("reelName", nameItem(c.person));
+      setReel("reelPrompt", promptItem(c.person, c.wedge));
       renderCard(c.person, c.wedge);
       toast(`Second chance with ${c.person.first || c.person.name}!`);
     } else if (remove) {
@@ -1150,7 +1144,7 @@ Radia,Perlman,,,Google,Founder & Engineer,23 May 2024`;
       $("upload").classList.add("hidden");
       $("game").classList.remove("hidden");
       $("result").innerHTML = "";
-      $("marqueeName").textContent = "Who will it be?";
+      resetReels("Who will it be?");
       updateCount();
       toast(sample
         ? "Playing with sample contestants! Load your own file anytime."
@@ -1161,7 +1155,11 @@ Radia,Perlman,,,Google,Founder & Engineer,23 May 2024`;
     }
   }
 
-  buildWheel();
+  function resetReels(t) {
+    setReel("reelName", placeholder(t));
+    setReel("reelPrompt", placeholder("Pull the lever!"));
+  }
+  resetReels("Who will it be?");
 
   const drop = $("drop");
   $("file").addEventListener("change", e => handleFile(e.target.files[0]));
@@ -1193,6 +1191,7 @@ Radia,Perlman,,,Google,Founder & Engineer,23 May 2024`;
   $("newFileNo").onclick = () => $("newFileConfirm").classList.add("hidden");
   $("useSample").onclick = () => { $("error").classList.add("hidden"); startGame(SAMPLE_CSV, true); };
   $("spin").onclick = spin;
+  $("lever").onclick = spin;
   document.addEventListener("keydown", e => {
     if (e.code === "Space" && !$("game").classList.contains("hidden") && !/INPUT|SELECT|TEXTAREA|BUTTON|^A$/.test(document.activeElement.tagName)) {
       e.preventDefault(); spin();
