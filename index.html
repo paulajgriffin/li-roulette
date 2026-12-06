@@ -756,13 +756,16 @@ Radia,Perlman,,,Google,Founder & Engineer,23 May 2024`;
     strip.innerHTML = items.map(h => `<div class="reel-item">${h}</div>`).join("");
     const H = reel.clientHeight;
     const end = -(items.length - 1) * H;
+    // One continuous curve: fast start, steady slow-down, stops exactly on the winner.
+    // (No mid-way keyframes or overshoot, which made the reel stall on a name and then lurch.)
     const anim = strip.animate(
-      [{ transform: "translateY(0)", filter: "blur(0)" },
-       { transform: `translateY(${end * 0.15}px)`, filter: "blur(1.5px)", offset: 0.12 },
-       { transform: `translateY(${end * 0.92}px)`, filter: "blur(1px)", offset: 0.75 },
-       { transform: `translateY(${end - 10}px)`, filter: "blur(0)", offset: 0.93 },
-       { transform: `translateY(${end}px)`, filter: "blur(0)" }],
-      { duration: ms, easing: "cubic-bezier(.25,.1,.25,1)", fill: "forwards" });
+      [{ transform: "translateY(0)" }, { transform: `translateY(${end}px)` }],
+      { duration: ms, easing: "cubic-bezier(.12,.6,.18,1)", fill: "forwards" });
+    // Motion blur fades out as the reel slows (separate so it can't affect position)
+    strip.animate(
+      [{ filter: "blur(0)" }, { filter: "blur(1.6px)", offset: 0.08 },
+       { filter: "blur(1.2px)", offset: 0.55 }, { filter: "blur(0)", offset: 0.85 }, { filter: "blur(0)" }],
+      { duration: ms, fill: "forwards" });
     return anim.finished.then(() => {
       // Collapse to just the winner so the next spin starts from it
       setReel(id, winnerHtml);
