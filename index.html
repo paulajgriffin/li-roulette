@@ -216,6 +216,7 @@
 
   .reel {
     position: relative;
+    box-sizing: content-box; /* window is exactly --h tall, same as each .reel-item */
     height: var(--h);
     overflow: hidden;
     border: 3px solid var(--yellow);
@@ -229,7 +230,7 @@
     box-shadow: inset 0 16px 14px -10px rgba(27,20,100,.55), inset 0 -16px 14px -10px rgba(27,20,100,.55);
   }
   .reel.name { --h: 92px; }
-  .reel.prompt { --h: 118px; }
+  .reel.prompt { --h: 92px; }
   .strip { will-change: transform; }
   .reel-item {
     height: var(--h);
@@ -242,9 +243,6 @@
     max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .reel.name .reel-item small { font-weight: 700; font-size: .85rem; color: #4b4680; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .reel.prompt .reel-item { gap: 6px; }
-  .reel.prompt .reel-item .wedge-tag { margin: 0; }
-  .reel.prompt .reel-item p { margin: 0; font-weight: 600; font-size: 1rem; line-height: 1.3; }
   .reel-headline {
     font-family: var(--display); font-size: clamp(1.5rem, 4.5vw, 2.2rem); color: #fff;
     padding: 6px 22px; border-radius: 999px; border: 3px solid var(--ink);
@@ -734,8 +732,7 @@ Radia,Perlman,,,Google,Founder & Engineer,23 May 2024`;
 
   // ---------- Slot reels ----------
   const nameItem = (p) => `<b>${escapeHtml(p.name)}</b><small>${escapeHtml(roleOf(p) || "Mystery professional")}</small>`;
-  const promptItem = (p, w) => `${wedgeTag(w)}<p>${fillChallenge(p, w).html}</p>`;
-  // While spinning, the prompt reel only flashes the big headline
+  // The challenge reel only ever shows the topic headline; the full prompt lives on the card below
   const headlineItem = (w) => `<span class="reel-headline" style="background:${w.color}">${escapeHtml(w.label)}</span>`;
 
   // Show one static item in a reel (placeholder text or a landed result)
@@ -747,15 +744,17 @@ Radia,Perlman,,,Google,Founder & Engineer,23 May 2024`;
   }
   const placeholder = (t) => `<span class="placeholder">${escapeHtml(t)}</span>`;
 
-  // Spin a reel through `fillers` and land on `winnerHtml`. Resolves when it stops.
+  // Spin a reel through `fillers` and land on `winnerHtml`. Resolves true when it stops,
+  // or false if something else took over the reel mid-spin (e.g. a new file was loaded).
   function rollReel(id, fillers, winnerHtml, ms) {
     const reel = $(id), strip = reel.querySelector(".strip");
     const current = strip.lastElementChild ? strip.lastElementChild.innerHTML : "";
     const items = [current, ...fillers, winnerHtml];
     strip.getAnimations().forEach(a => a.cancel());
     strip.innerHTML = items.map(h => `<div class="reel-item">${h}</div>`).join("");
-    const H = reel.clientHeight;
-    const end = -(items.length - 1) * H;
+    // Measure where the winner really sits, so the reel stops exactly on it
+    // (assuming a row height stopped it a row or two early, then it snapped to the winner).
+    const end = -strip.lastElementChild.offsetTop;
     // One continuous curve: fast start, steady slow-down, stops exactly on the winner.
     // (No mid-way keyframes or overshoot, which made the reel stall on a name and then lurch.)
     const anim = strip.animate(
@@ -769,7 +768,8 @@ Radia,Perlman,,,Google,Founder & Engineer,23 May 2024`;
     return anim.finished.then(() => {
       // Collapse to just the winner so the next spin starts from it
       setReel(id, winnerHtml);
-    });
+      return true;
+    }, () => false);
   }
 
   function pullLever() {
@@ -792,14 +792,15 @@ Radia,Perlman,,,Google,Founder & Engineer,23 May 2024`;
     const n = reducedMotion ? 1 : 24;
     const nameFill = Array.from({ length: n }, () => nameItem(rand(pool)));
     const promptFill = Array.from({ length: n }, () => headlineItem(rand(WEDGES)));
-    await Promise.all([
+    const landed = await Promise.all([
       rollReel("reelName", nameFill, nameItem(winner), reducedMotion ? 400 : 2200),
-      rollReel("reelPrompt", promptFill, promptItem(winner, wedge), reducedMotion ? 500 : 3100),
+      rollReel("reelPrompt", promptFill, headlineItem(wedge), reducedMotion ? 500 : 3100),
     ]);
     $("slot").classList.remove("spinning");
     $("lever").disabled = false;
 
     spinning = false;
+    if (!landed.every(Boolean)) { updateCount(); return; } // interrupted: nothing to announce
     lastPick = winner;
     currentWedge = wedge;
     score.spins++;
@@ -816,10 +817,11 @@ Radia,Perlman,,,Google,Founder & Engineer,23 May 2024`;
     $("slot").classList.add("spinning");
     const wedge = rand(wedgesFor(p, currentWedge));
     const fill = Array.from({ length: reducedMotion ? 1 : 14 }, () => headlineItem(rand(wedgesFor(p))));
-    await rollReel("reelPrompt", fill, promptItem(p, wedge), reducedMotion ? 400 : 1800);
+    const landed = await rollReel("reelPrompt", fill, headlineItem(wedge), reducedMotion ? 400 : 1800);
     $("slot").classList.remove("spinning");
     $("lever").disabled = false;
     spinning = false;
+    if (!landed) { updateCount(); return; }
     currentWedge = wedge;
     renderCard(p, wedge, true);
     updateCount();
@@ -947,7 +949,7 @@ Radia,Perlman,,,Google,Founder & Engineer,23 May 2024`;
       currentWedge = c.wedge;
       lastPick = c.person;
       setReel("reelName", nameItem(c.person));
-      setReel("reelPrompt", promptItem(c.person, c.wedge));
+      setReel("reelPrompt", headlineItem(c.wedge));
       renderCard(c.person, c.wedge);
       toast(`Second chance with ${c.person.first || c.person.name}!`);
     } else if (remove) {
